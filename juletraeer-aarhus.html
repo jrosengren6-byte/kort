@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aflever dit juletræ i Aarhus</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  html, body { margin: 0; height: 100%; font-family: Arial, Helvetica, sans-serif; }
+  #map { position: absolute; inset: 0; }
+  .tree-pin { background: none; border: none; }
+  .leaflet-popup-content { font-size: 15px; line-height: 1.35; }
+  .leaflet-popup-content b { color: #0b5d2e; }
+  .hint {
+    position: absolute; z-index: 1000; left: 50%; bottom: 28px; transform: translateX(-50%);
+    background: rgba(0,0,0,.7); color: #fff; padding: 6px 12px; border-radius: 4px;
+    font-size: 13px; pointer-events: none; transition: opacity .3s;
+  }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="hint" id="hint">Klik på kortet for at zoome med musehjulet</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+  // Afleveringssteder for juletræer, Kredsløb, Aarhus
+  var steder = [
+    ["Mønsgade",                    56.15804, 10.19490],
+    ["Harald Jensens Plads",        56.14351, 10.18957],
+    ["Steen Billes Torv",           56.17365, 10.21471],
+    ["Kærlighedsstien",             56.16217, 10.21294],
+    ["Sølystgade",                  56.16198, 10.20480],
+    ["Skanseparken",                56.14543, 10.20716],
+    ["Ingerslevs Boulevard",        56.14420, 10.19500],
+    ["Mejlgade/Kystvejen",          56.16220, 10.21530],
+    ["Dirch Passers Gade",          56.15189, 10.18564],
+    ["Klostertorvet",               56.15836, 10.20614],
+    ["Trøjborgvej",                 56.16880, 10.21700],
+    ["Frederiksbjerg Torv",         56.14616, 10.19255],
+    ["Tietgens Plads",              56.14452, 10.20346],
+    ["Bernhardt Jensens Boulevard", 56.16650, 10.22550],
+    ["Aarhus Ø Nærgenbrugsstation", 56.16357, 10.22153],
+    ["Tage-Hansens Gade",           56.15878, 10.18446],
+    ["Marstrandsgade",              56.15490, 10.19838],
+    ["Godsbanen",                   56.15363, 10.19420]
+  ];
+
+  var map = L.map("map", { scrollWheelZoom: false, tap: true });
+
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>-bidragydere'
+  }).addTo(map);
+
+  var svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="30" height="40" viewBox="0 0 30 40">' +
+    '<path d="M15 39 C15 39 2 23 2 14 A13 13 0 0 1 28 14 C28 23 15 39 15 39Z" fill="#0b6b35" stroke="#fff" stroke-width="2"/>' +
+    '<polygon points="15,5 9,13 12,13 7.5,19 11,19 6.5,25 23.5,25 19,19 22.5,19 18,13 21,13" fill="#fff"/>' +
+    '<rect x="13.5" y="25" width="3" height="3" fill="#fff"/>' +
+    '</svg>';
+
+  var ikon = L.divIcon({
+    className: "tree-pin",
+    html: svg,
+    iconSize: [30, 40],
+    iconAnchor: [15, 39],
+    popupAnchor: [0, -34]
+  });
+
+  var lag = L.featureGroup().addTo(map);
+  steder.forEach(function (s) {
+    L.marker([s[1], s[2]], { icon: ikon, title: s[0] })
+      .bindPopup("<b>" + s[0] + "</b><br>Aflevering af juletræer")
+      .addTo(lag);
+  });
+
+  map.fitBounds(lag.getBounds(), { padding: [30, 30] });
+
+  // Musehjul aktiveres først, når læseren klikker i kortet (så siden kan scrolles forbi)
+  var hint = document.getElementById("hint");
+  map.on("click focus", function () {
+    map.scrollWheelZoom.enable();
+    hint.style.opacity = 0;
+  });
+  map.on("mouseout", function () { map.scrollWheelZoom.disable(); });
+  setTimeout(function () { hint.style.opacity = 0; }, 4000);
+</script>
+</body>
+</html>
